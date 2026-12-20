@@ -57,7 +57,7 @@
     "react-disqus-comments": "1.4.0",
     "react-dom": "19.3.1",
     "react-i18next": "18.0.4",
-    "react-share": "5.3.0",
+    "react-share": "6.1.0",
     "styled-components": "6.7.0",
     "styled-icons": "10.47.1",
     "web-vitals": "6.2.3"

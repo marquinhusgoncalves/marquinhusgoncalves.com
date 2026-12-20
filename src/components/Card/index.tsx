@@ -50,7 +50,6 @@ const Card = ({
       <ShareButton
         url={slug || href}
         title={title}
-        description={description}
         hashtags={[]}
         size="small"
       />
