@@ -162,6 +162,66 @@ describe('subscribe handler', () => {
       expect(body.status).toBe('pending');
       expect(mockInsert).not.toHaveBeenCalled();
     });
+
+    it('sincroniza de novo com o MailerLite quem ainda está pendente', async () => {
+      mockMaybeSingle.mockResolvedValue({
+        data: { email: 'pendente@example.com', status: 'pending' },
+        error: null,
+      });
+
+      await handler(
+        makeRequest({ email: 'pendente@example.com' }),
+        mockContext,
+      );
+
+      expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+      const [, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
+      expect(JSON.parse(init.body)).toEqual(
+        expect.objectContaining({
+          email: 'pendente@example.com',
+          status: 'unconfirmed',
+        }),
+      );
+    });
+
+    it.each([
+      ['unsubscribed', true],
+      ['bounced', undefined],
+      ['pending', undefined],
+    ])(
+      'com status %s envia resubscribe=%s ao MailerLite',
+      async (status, expected) => {
+        mockMaybeSingle.mockResolvedValue({
+          data: { email: 'volta@example.com', status },
+          error: null,
+        });
+        mockUpdateEq.mockResolvedValue({ error: null });
+
+        const res = await handler(
+          makeRequest({ email: 'volta@example.com' }),
+          mockContext,
+        );
+
+        expect(res.status).toBe(200);
+        const [, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
+        expect(JSON.parse(init.body).resubscribe).toBe(expected);
+      },
+    );
+
+    it('não chama o MailerLite para quem já está confirmado', async () => {
+      mockMaybeSingle.mockResolvedValue({
+        data: { email: 'existente@example.com', status: 'confirmed' },
+        error: null,
+      });
+      mockUpdateEq.mockResolvedValue({ error: null });
+
+      await handler(
+        makeRequest({ email: 'existente@example.com' }),
+        mockContext,
+      );
+
+      expect(globalThis.fetch).not.toHaveBeenCalled();
+    });
   });
 
   describe('erros de infraestrutura', () => {
@@ -178,26 +238,98 @@ describe('subscribe handler', () => {
       const body = await res.json();
       expect(body.error).toBe('db_insert_error');
     });
+  });
 
-    it('retorna 200 mesmo se o MailerLite falhar (degradação graciosa)', async () => {
-      mockMaybeSingle.mockResolvedValue({ data: null, error: null });
-      mockInsert.mockResolvedValue({ error: null });
+  describe('falhas do MailerLite', () => {
+    const mockMailerLite = (body: string, status: number) =>
       jest
         .spyOn(globalThis, 'fetch')
-        .mockResolvedValue(
-          new Response('Internal Server Error', { status: 500 }),
+        .mockResolvedValue(new Response(body, { status }));
+
+    beforeEach(() => {
+      mockMaybeSingle.mockResolvedValue({ data: null, error: null });
+      mockInsert.mockResolvedValue({ error: null });
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    it.each([
+      ['500', 'Internal Server Error', 500],
+      ['401', '{"message":"Unauthenticated."}', 401],
+      ['429', '{"message":"Too Many Attempts."}', 429],
+      [
+        '422 sem erro no email',
+        '{"message":"The given data was invalid.","errors":{"groups.0":["invalid"]}}',
+        422,
+      ],
+    ])(
+      'retorna 502 quando o MailerLite responde %s',
+      async (_, body, status) => {
+        mockMailerLite(body, status);
+
+        const res = await handler(
+          makeRequest({ email: 'falha@example.com' }),
+          mockContext,
         );
 
+        expect(res.status).toBe(502);
+        expect((await res.json()).error).toBe('mailerlite_error');
+        expect(console.error).toHaveBeenCalledWith(
+          'MailerLite error',
+          status,
+          body,
+        );
+      },
+    );
+
+    it('retorna 400 invalid_email quando o MailerLite recusa o email', async () => {
+      mockMailerLite(
+        '{"message":"The given data was invalid.","errors":{"email":["The email must be a valid email address."]}}',
+        422,
+      );
+
       const res = await handler(
-        makeRequest({ email: 'degradacao@example.com' }),
+        makeRequest({ email: 'recusado@example.com' }),
         mockContext,
       );
 
-      expect(res.status).toBe(200);
-      const body = await res.json();
-      expect(body.ok).toBe(true);
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toBe('invalid_email');
     });
 
+    it('retorna 502 quando o MailerLite não responde a tempo', async () => {
+      const abort = new Error('aborted');
+      abort.name = 'AbortError';
+      jest.spyOn(globalThis, 'fetch').mockRejectedValue(abort);
+
+      const res = await handler(
+        makeRequest({ email: 'lento@example.com' }),
+        mockContext,
+      );
+
+      expect(res.status).toBe(502);
+      expect(console.error).toHaveBeenCalledWith(
+        'MailerLite request failed:',
+        'timeout',
+      );
+    });
+
+    it('retorna 502 quando o reenvio para um pendente falha', async () => {
+      mockMaybeSingle.mockResolvedValue({
+        data: { email: 'pendente@example.com', status: 'pending' },
+        error: null,
+      });
+      mockMailerLite('Internal Server Error', 500);
+
+      const res = await handler(
+        makeRequest({ email: 'pendente@example.com' }),
+        mockContext,
+      );
+
+      expect(res.status).toBe(502);
+    });
+  });
+
+  describe('erros de configuração', () => {
     it('retorna 500 se as variáveis de ambiente estiverem em falta', async () => {
       const originalUrl = process.env.SUPABASE_URL;
       delete process.env.SUPABASE_URL;

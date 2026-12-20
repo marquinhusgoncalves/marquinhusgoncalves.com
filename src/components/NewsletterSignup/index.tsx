@@ -20,7 +20,9 @@ const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
   const { t, i18n } = useTranslation();
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<
+    'idle' | 'success' | 'pending' | 'confirmed' | 'error'
+  >('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
@@ -93,6 +95,10 @@ const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
         return t('components.newsletter.messages.serverError');
       case 'INVALID_RESPONSE':
         return t('components.newsletter.messages.invalidResponse');
+      case 'BAD_REQUEST':
+        return error.message === 'invalid_email'
+          ? t('components.newsletter.messages.emailInvalid')
+          : t('components.newsletter.messages.error');
       case 'SUBSCRIPTION_ERROR':
         if (error.message.includes('invalid_email')) {
           return t('components.newsletter.messages.emailInvalid');
@@ -137,10 +143,11 @@ const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
 
       if (response.ok) {
         trackEvent('newsletter_signup', { source, variant, locale });
-        setStatus('success');
+        setStatus(
+          response.already ? (response.status ?? 'pending') : 'success',
+        );
         setEmail('');
         setAcceptedTerms(false);
-        setTimeout(() => setStatus('idle'), 5000);
       } else {
         throw new Error(response.error || 'Subscription failed');
       }
@@ -159,7 +166,7 @@ const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
 
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setEmail(e.target.value);
-    if (status === 'error') {
+    if (status !== 'idle') {
       setStatus('idle');
       setErrorMessage('');
     }
@@ -242,6 +249,18 @@ const NewsletterSignup: React.FC<NewsletterSignupProps> = ({
           {status === 'success' && (
             <S.SuccessMessage role="alert">
               {t('components.newsletter.messages.success')}
+            </S.SuccessMessage>
+          )}
+
+          {status === 'pending' && (
+            <S.SuccessMessage role="alert">
+              {t('components.newsletter.messages.pendingConfirmation')}
+            </S.SuccessMessage>
+          )}
+
+          {status === 'confirmed' && (
+            <S.SuccessMessage role="alert">
+              {t('components.newsletter.messages.alreadySubscribed')}
             </S.SuccessMessage>
           )}
         </S.NewsletterForm>
