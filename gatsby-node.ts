@@ -2,6 +2,16 @@ import type { GatsbyNode } from 'gatsby';
 const path = require('path');
 const { createFilePath } = require(`gatsby-source-filesystem`);
 
+// The signup form cannot work without it, so a deploy missing it must fail
+// instead of shipping a broken form. Only `gatsby build` runs this hook.
+export const onPreBuild: GatsbyNode['onPreBuild'] = ({ reporter }) => {
+  if (!process.env.GATSBY_NETLIFY_FUNCTIONS_URL) {
+    reporter.panicOnBuild(
+      'GATSBY_NETLIFY_FUNCTIONS_URL environment variable is required',
+    );
+  }
+};
+
 export const onCreateWebpackConfig: GatsbyNode['onCreateWebpackConfig'] = ({
   actions,
   getConfig,

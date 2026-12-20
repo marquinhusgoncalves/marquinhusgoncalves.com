@@ -61,4 +61,23 @@ describe('NewsletterSignup', () => {
       );
     });
   });
+
+  it('shows the generic error when the service is not configured', async () => {
+    const { NewsletterError } = jest.requireMock('../services/newsletter');
+    mockSubscribe.mockRejectedValueOnce(
+      new NewsletterError('missing url', 'CONFIG_ERROR'),
+    );
+    render(<NewsletterSignup />);
+
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'test@example.com' },
+    });
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'components.newsletter.messages.error',
+    );
+    expect(mockTrackEvent).not.toHaveBeenCalled();
+  });
 });

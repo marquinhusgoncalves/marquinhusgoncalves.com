@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PageProps, graphql } from 'gatsby';
+import { HeadFC, PageProps, graphql } from 'gatsby';
 
 import Layout from '../components/Layout';
 import Seo from '../components/Seo';
@@ -39,17 +39,8 @@ const Newsletter: React.FC<
     }
   }, [pageContext.language, i18n]);
 
-  const currentPath =
-    pageContext.language === 'en' ? '/en/newsletter' : '/newsletter';
-
   return (
     <Layout>
-      <Seo
-        title={t('seo.newsletter.title')}
-        description={t('seo.newsletter.description')}
-        url={currentPath}
-      />
-
       <S.NewsletterPageContainer>
         <S.NewsletterHeader>
           <S.NewsletterTitle>{t('pages.newsletter.title')}</S.NewsletterTitle>
@@ -145,3 +136,23 @@ export const query = graphql`
 `;
 
 export default Newsletter;
+
+export const Head: HeadFC<NewsletterData, NewsletterPageContext> = ({
+  pageContext,
+}) => {
+  const { t, i18n } = useTranslation();
+
+  useEffect(() => {
+    if (pageContext?.language && i18n.language !== pageContext.language) {
+      i18n.changeLanguage(pageContext.language);
+    }
+  }, [pageContext?.language, i18n]);
+
+  return (
+    <Seo
+      title={t('seo.newsletter.title')}
+      description={t('seo.newsletter.description')}
+      path={`${pageContext?.language === 'en' ? '/en' : ''}/newsletter`}
+    />
+  );
+};

@@ -9,7 +9,13 @@ jest.mock(
       return <div>{children}</div>;
     },
 );
-jest.mock('../components/Seo', () => () => null);
+jest.mock(
+  '../components/Seo',
+  () =>
+    function MockSeo({ title, path }: { title: string; path?: string }) {
+      return <div data-testid="seo" data-title={title} data-path={path} />;
+    },
+);
 jest.mock(
   '../components/NewsletterSignup',
   () =>
@@ -25,7 +31,7 @@ jest.mock(
     },
 );
 
-import Newsletter from '../pages/newsletter';
+import Newsletter, { Head } from '../pages/newsletter';
 
 const mockEditions = [
   {
@@ -43,6 +49,7 @@ const mockEditions = [
 type TestData = { allMarkdownRemark: { edges: typeof mockEditions } };
 type TestProps = { data: TestData; pageContext: typeof baseContext };
 const TestNewsletter = Newsletter as React.FC<TestProps>;
+const TestHead = Head as React.FC<Pick<TestProps, 'pageContext'>>;
 
 const baseContext = { language: 'pt' };
 
@@ -111,5 +118,29 @@ describe('Newsletter page', () => {
     ];
     renderPage(multipleEditions);
     expect(screen.getAllByRole('link')).toHaveLength(2);
+  });
+});
+
+// Rendering Seo in the body puts <html> inside the React tree, which makes
+// React's selectionchange dispatch loop forever when the search input focuses.
+describe('Newsletter head', () => {
+  it('does not render Seo inside the page body', () => {
+    renderPage(mockEditions);
+    expect(screen.queryByTestId('seo')).not.toBeInTheDocument();
+  });
+
+  it('renders Seo through the Head export in PT', () => {
+    render(<TestHead pageContext={{ language: 'pt' }} />);
+    const seo = screen.getByTestId('seo');
+    expect(seo).toHaveAttribute('data-title', 'seo.newsletter.title');
+    expect(seo).toHaveAttribute('data-path', '/newsletter');
+  });
+
+  it('renders Seo through the Head export in EN', () => {
+    render(<TestHead pageContext={{ language: 'en' }} />);
+    expect(screen.getByTestId('seo')).toHaveAttribute(
+      'data-path',
+      '/en/newsletter',
+    );
   });
 });

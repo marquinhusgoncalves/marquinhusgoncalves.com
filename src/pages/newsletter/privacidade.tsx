@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { PageProps } from 'gatsby';
+import { HeadFC, PageProps } from 'gatsby';
 
 import Layout from '../../components/Layout';
 import Seo from '../../components/Seo';
@@ -23,19 +23,8 @@ const Privacy: React.FC<PageProps<PrivacyData, PrivacyPageContext>> = ({
     }
   }, [pageContext.language, i18n]);
 
-  const currentPath =
-    pageContext.language === 'en'
-      ? '/en/newsletter/privacidade'
-      : '/newsletter/privacidade';
-
   return (
     <Layout>
-      <Seo
-        title={t('pages.privacy.title')}
-        description={t('pages.privacy.description')}
-        url={currentPath}
-      />
-
       <S.PrivacyContainer>
         <S.PrivacyHeader>
           <S.PrivacyTitle>{t('pages.privacy.title')}</S.PrivacyTitle>
@@ -114,3 +103,23 @@ const Privacy: React.FC<PageProps<PrivacyData, PrivacyPageContext>> = ({
 };
 
 export default Privacy;
+
+export const Head: HeadFC<PrivacyData, PrivacyPageContext> = ({
+  pageContext,
+}) => {
+  const { t, i18n } = useTranslation();
+
+  React.useEffect(() => {
+    if (pageContext?.language && i18n.language !== pageContext.language) {
+      i18n.changeLanguage(pageContext.language);
+    }
+  }, [pageContext?.language, i18n]);
+
+  return (
+    <Seo
+      title={t('pages.privacy.title')}
+      description={t('pages.privacy.description')}
+      path={`${pageContext?.language === 'en' ? '/en' : ''}/newsletter/privacidade`}
+    />
+  );
+};
