@@ -30,7 +30,8 @@ export default defineConfig([
   {
     settings: {
       react: {
-        version: '18.3',
+        // Explicit because 'detect' calls context.getFilename, which eslint 10 removed
+        version: '19.2',
       },
     },
     rules: {
