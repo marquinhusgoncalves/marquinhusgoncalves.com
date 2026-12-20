@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { PageProps } from 'gatsby';
+import { HeadFC, PageProps } from 'gatsby';
 
 import Layout from '../../components/Layout';
 import Seo from '../../components/Seo';
@@ -23,19 +23,8 @@ const Terms: React.FC<PageProps<TermsData, TermsPageContext>> = ({
     }
   }, [pageContext.language, i18n]);
 
-  const currentPath =
-    pageContext.language === 'en'
-      ? '/en/newsletter/termos'
-      : '/newsletter/termos';
-
   return (
     <Layout>
-      <Seo
-        title={t('pages.terms.title')}
-        description={t('pages.terms.description')}
-        url={currentPath}
-      />
-
       <S.TermsContainer>
         <S.TermsHeader>
           <S.TermsTitle>{t('pages.terms.title')}</S.TermsTitle>
@@ -114,3 +103,21 @@ const Terms: React.FC<PageProps<TermsData, TermsPageContext>> = ({
 };
 
 export default Terms;
+
+export const Head: HeadFC<TermsData, TermsPageContext> = ({ pageContext }) => {
+  const { t, i18n } = useTranslation();
+
+  React.useEffect(() => {
+    if (pageContext?.language && i18n.language !== pageContext.language) {
+      i18n.changeLanguage(pageContext.language);
+    }
+  }, [pageContext?.language, i18n]);
+
+  return (
+    <Seo
+      title={t('pages.terms.title')}
+      description={t('pages.terms.description')}
+      path={`${pageContext?.language === 'en' ? '/en' : ''}/newsletter/termos`}
+    />
+  );
+};
