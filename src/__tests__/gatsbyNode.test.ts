@@ -1,4 +1,4 @@
-import { createPages } from '../../gatsby-node';
+import { createPages, onPreBuild } from '../../gatsby-node';
 
 type MarkdownEdge = {
   node: {
@@ -134,5 +134,39 @@ describe('createPages', () => {
         '/en/viagens/trip-1/',
       ]),
     );
+  });
+});
+
+describe('onPreBuild', () => {
+  const ENV_KEY = 'GATSBY_NETLIFY_FUNCTIONS_URL';
+  const originalEnv = process.env[ENV_KEY];
+
+  afterEach(() => {
+    if (originalEnv === undefined) {
+      delete process.env[ENV_KEY];
+    } else {
+      process.env[ENV_KEY] = originalEnv;
+    }
+  });
+
+  function runOnPreBuild() {
+    const reporter = { panicOnBuild: jest.fn() };
+    const run = onPreBuild as unknown as (args: {
+      reporter: typeof reporter;
+    }) => void;
+    run({ reporter });
+    return reporter.panicOnBuild;
+  }
+
+  it('fails the build when the functions URL is missing', () => {
+    delete process.env[ENV_KEY];
+    expect(runOnPreBuild()).toHaveBeenCalledWith(
+      expect.stringContaining(ENV_KEY),
+    );
+  });
+
+  it('lets the build continue when the functions URL is set', () => {
+    process.env[ENV_KEY] = 'https://functions.test';
+    expect(runOnPreBuild()).not.toHaveBeenCalled();
   });
 });

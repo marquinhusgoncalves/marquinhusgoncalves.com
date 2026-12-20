@@ -1,3 +1,5 @@
+import * as Sentry from '@sentry/gatsby';
+
 export interface NewsletterSubscriptionData {
   email: string;
   source?: string;
@@ -25,18 +27,18 @@ export class NewsletterError extends Error {
 }
 
 class NewsletterService {
-  private readonly baseUrl: string;
-
-  constructor() {
-    this.baseUrl = this.getBaseUrl();
-  }
-
+  // Read on each call, not at import: a missing variable must only break the
+  // signup form, never every page that imports this module.
   private getBaseUrl(): string {
     const netlifyFunctionsUrl = process.env.GATSBY_NETLIFY_FUNCTIONS_URL;
     if (!netlifyFunctionsUrl) {
-      throw new Error(
-        'GATSBY_NETLIFY_FUNCTIONS_URL environment variable is required',
-      );
+      const error = new NewsletterError({
+        message:
+          'GATSBY_NETLIFY_FUNCTIONS_URL environment variable is required',
+        code: 'CONFIG_ERROR',
+      });
+      Sentry.captureException(error);
+      throw error;
     }
 
     return netlifyFunctionsUrl;
@@ -45,11 +47,13 @@ class NewsletterService {
   async subscribe(
     data: NewsletterSubscriptionData,
   ): Promise<NewsletterResponse> {
+    const baseUrl = this.getBaseUrl();
+
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 30000);
 
-      const response = await fetch(`${this.baseUrl}/subscribe`, {
+      const response = await fetch(`${baseUrl}/subscribe`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
