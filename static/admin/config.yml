@@ -3,7 +3,7 @@ local_backend: true
 backend:
   name: github
   repo: marquinhusgoncalves/marquinhusgoncalves.com
-  branch: master
+  branch: main
   site_domain: marquinhusgoncalves.com
 
 media_folder: static/assets/img
