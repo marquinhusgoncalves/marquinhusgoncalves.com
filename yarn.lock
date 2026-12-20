@@ -2996,17 +2996,30 @@
   resolved "https://registry.yarnpkg.com/@msgpackr-extract/msgpackr-extract-win32-x64/-/msgpackr-extract-win32-x64-3.0.4.tgz#a1c79dcc9ae5f8c02aea8c2f144e5af6a822e5e8"
   integrity sha512-CmCXPQrkbwExx3j946/PtHWHbYJiCRBRDl4BlkRQcJB/YOwQxJRTpoo7aTsortjgoJ1x7opzTSxn7C+ASSLVjQ==
 
-"@netlify/functions@5.3.0":
-  version "5.3.0"
-  resolved "https://registry.yarnpkg.com/@netlify/functions/-/functions-5.3.0.tgz#1127daca7fd82073d17d6e01343da3ffe7f4675c"
-  integrity sha512-FP+xCoZMkMOUsKa4UdG/oiK/2md1/TxuXvqqieaMVMgDbFFMaHI8h0oHCViUY73kPbKV6HyzayaSXGYXKpBSoQ==
+"@netlify/cache@4.2.5":
+  version "4.2.5"
+  resolved "https://registry.yarnpkg.com/@netlify/cache/-/cache-4.2.5.tgz#3addef5cccaca80519e47dc42f9c0178917667aa"
+  integrity sha512-ArO1cjRaPe5yJCRc4jXI57EonTYjsTXJyAUzqAmH5zDQIN3veDN28qsIFwleHGXI1teyS5qa8gjPb3igUyOjHw==
   dependencies:
-    "@netlify/types" "2.8.0"
+    "@netlify/runtime-utils" "3.2.1"
 
-"@netlify/types@2.8.0":
-  version "2.8.0"
-  resolved "https://registry.yarnpkg.com/@netlify/types/-/types-2.8.0.tgz#50832cc34ee6173d1c9efb35b09b84b17df603cc"
-  integrity sha512-8/g0Pt6y6wXj5Ia5eeYLiXhRfWeqZXGXpGFeCiiQdUOem+FPtXdA4+YdGxqzWc7D0AvptKSO01KGeeVWHSu8Kg==
+"@netlify/functions@7.1.1":
+  version "7.1.1"
+  resolved "https://registry.yarnpkg.com/@netlify/functions/-/functions-7.1.1.tgz#ae11625ff403f45db2b9d33bb2429af3307c53de"
+  integrity sha512-LCfz+px+NaCYsIwMVtiinWtLThPndVJfP92cp3smT+nEVr4tNnt+HfftUbZEa//ID2hDjZxwIkB9D1aROBMV+g==
+  dependencies:
+    "@netlify/cache" "4.2.5"
+    "@netlify/types" "4.1.0"
+
+"@netlify/runtime-utils@3.2.1":
+  version "3.2.1"
+  resolved "https://registry.yarnpkg.com/@netlify/runtime-utils/-/runtime-utils-3.2.1.tgz#03a05c3c1f3373e10297a5ef3852a33de7880d5e"
+  integrity sha512-T1wWlCeWKm9BtOeEzX6NIo6E3k2EP6cDuJKSSW9fXtfVh9WRif7BDeSz5Ie521Y6VW7541uyXpULkZCuTGrKGQ==
+
+"@netlify/types@4.1.0":
+  version "4.1.0"
+  resolved "https://registry.yarnpkg.com/@netlify/types/-/types-4.1.0.tgz#80ada7ef16248fdf8362dda12925184e5fc6ffd7"
+  integrity sha512-7ZEBvOy3HeOLXfEyFRv22+OZEWXH6AzPckPt6W9chKDKIchOlwgDwdWDbP+SwomRMa6tuu8b1y+mrKCf1C34/Q==
 
 "@nicolo-ribaudo/eslint-scope-5-internals@5.1.1-v1":
   version "5.1.1-v1"
