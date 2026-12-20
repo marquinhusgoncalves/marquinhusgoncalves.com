@@ -96,9 +96,13 @@ POSTs to `${GATSBY_NETLIFY_FUNCTIONS_URL}/subscribe`, maps HTTP status to
 `NewsletterError.code`) → `netlify/functions/subscribe.mts` (validates, looks up
 or inserts into the Supabase `subscribers` table, then syncs to MailerLite).
 `webhook-mailerlite.mts` receives MailerLite events (HMAC-SHA256 with
-`ML_WEBHOOK_SECRET`); `supabase-keepalive.mts` is a `@daily` scheduled function.
-Functions use the modern `Request`/`Response` signature with an exported
-`config`. Only `GATSBY_`-prefixed env vars reach the browser.
+`ML_WEBHOOK_SECRET` or `ML_WEBHOOK_BATCH_SECRET`, single and batched payloads)
+and answers non 2xx only when MailerLite should retry; `supabase-keepalive.mts`
+is a `@daily` scheduled function. The `subscribers.status` values are a CHECK
+constraint in Supabase, not in this repo: see the Newsletter section of
+`README.md` for the status mapping and the MailerLite settings. Functions use
+the modern `Request`/`Response` signature with an exported `config`. Only
+`GATSBY_`-prefixed env vars reach the browser.
 
 ### SSR constraints
 
