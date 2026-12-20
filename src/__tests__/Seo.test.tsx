@@ -8,7 +8,7 @@ jest.mock('gatsby', () => ({
       siteMetadata: {
         title: 'Marcus Gonçalves',
         description: 'Site description',
-        author: '@marquinhusgonc',
+        author: '@marcusvslgonc',
         siteUrl: 'https://www.marquinhusgoncalves.com',
       },
     },

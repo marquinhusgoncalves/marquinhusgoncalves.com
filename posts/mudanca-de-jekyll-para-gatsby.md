@@ -47,7 +47,7 @@ O Jekyll nunca foi um problema inclusive usava o Gulp para automatizar diversas
 tarefas. A alguns meses atrás fui atualizar as libs usadas no blog ainda em
 Jekyll e o Gulp teve uma grande atualização, fiz as mudanças necessárias, vocês
 podem ver o commit
-[aqui](https://github.com/marquinhusgoncalves/marquinhusgoncalves.com/commit/238971b5953978877d5cf16f8c67f242e31e990f).
+[aqui](https://github.com/marcusvslgoncalves/marquinhusgoncalves.com/commit/238971b5953978877d5cf16f8c67f242e31e990f).
 O Gulp esta bem bacana e caso precisem usar algum automatizador para algum
 projeto vale a pena dar uma estudada, as configurações são declarativas. As
 configurações estão mais simples e tem diversos plugins para atender a diversos
@@ -69,7 +69,7 @@ para Gatsby, aproveitei e usei o Netlify para o build e deploy.
 
 Em meu blog decidi manter a UI, subir no Netlify e usar o Netlify CMS, fiz o
 planejamento da mudança usando o
-[projects do Github](https://github.com/marquinhusgoncalves/marquinhusgoncalves.com/projects/1).
+[projects do Github](https://github.com/marcusvslgoncalves/marquinhusgoncalves.com/projects/1).
 Falaremos um pouco Netlify e Netlify CMS mais para frente.
 
 A mudança em si foi bem tranquila porque o CSS já estava todo pronto, não fiz

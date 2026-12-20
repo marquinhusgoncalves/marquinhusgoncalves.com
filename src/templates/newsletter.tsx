@@ -69,7 +69,7 @@ const NewsletterEdition: React.FC<
             title,
           })}
           hashtags={[]}
-          via="marquinhusgonc"
+          via="marcusvslgonc"
         />
         <NewsletterSignup variant="post-end" />
       </S.NewsletterEditionContainer>

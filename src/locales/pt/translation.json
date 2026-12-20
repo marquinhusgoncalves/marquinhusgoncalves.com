@@ -168,7 +168,7 @@
     "shareButtons": {
       "title": "Compartilhe este conteúdo:",
       "facebook": "Facebook",
-      "twitter": "Twitter",
+      "twitter": "X",
       "linkedin": "LinkedIn",
       "whatsapp": "WhatsApp",
       "email": "Email",
@@ -203,7 +203,7 @@
     "socialLinks": {
       "email": "E-mail",
       "linkedin": "LinkedIn",
-      "twitter": "Twitter",
+      "twitter": "X",
       "github": "GitHub",
       "facebook": "Facebook",
       "instagram": "Instagram",

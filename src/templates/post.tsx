@@ -83,7 +83,7 @@ const Post: React.FC<PageProps<PostData, PostContext>> = (props) => {
           title={title}
           description={`Post sobre ${title} - Blog de Marcus Gonçalves`}
           hashtags={[]}
-          via="marquinhusgonc"
+          via="marcusvslgonc"
         />
 
         <NewsletterSignup variant="post-end" />

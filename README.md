@@ -39,7 +39,7 @@ Site pessoal e blog —
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/marquinhusgoncalves/marquinhusgoncalves.com.git
+git clone https://github.com/marcusvslgoncalves/marquinhusgoncalves.com.git
 cd marquinhusgoncalves.com
 
 # 2. Instale as dependências
