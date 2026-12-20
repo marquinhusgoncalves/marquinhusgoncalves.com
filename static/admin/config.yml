@@ -2,7 +2,7 @@ local_backend: true
 
 backend:
   name: github
-  repo: marquinhusgoncalves/marquinhusgoncalves.com
+  repo: marcusvslgoncalves/marquinhusgoncalves.com
   branch: main
   site_domain: marquinhusgoncalves.com
 
