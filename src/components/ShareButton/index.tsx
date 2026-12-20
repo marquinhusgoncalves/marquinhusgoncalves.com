@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   FacebookShareButton,
-  TwitterShareButton,
+  XShareButton,
   LinkedinShareButton,
   TelegramShareButton,
 } from 'react-share';
@@ -13,7 +13,6 @@ import * as S from './styled';
 interface ShareButtonProps {
   url: string;
   title: string;
-  description?: string;
   hashtags?: string[];
   via?: string;
   size?: 'small' | 'medium';
@@ -22,7 +21,6 @@ interface ShareButtonProps {
 const ShareButton: React.FC<ShareButtonProps> = ({
   url,
   title,
-  description = '',
   hashtags = [],
   via,
   size = 'medium',
@@ -61,23 +59,18 @@ const ShareButton: React.FC<ShareButtonProps> = ({
         </S.IconButton>
       </FacebookShareButton>
 
-      <TwitterShareButton
+      <XShareButton
         url={fullUrl}
-        title={twitterText}
+        text={twitterText}
         via={via}
         hashtags={hashtags}
       >
         <S.IconButton as="span" $twitter size={size}>
           <S.TwitterIcon />
         </S.IconButton>
-      </TwitterShareButton>
+      </XShareButton>
 
-      <LinkedinShareButton
-        url={fullUrl}
-        title={title}
-        summary={description}
-        source="Marcus Gonçalves"
-      >
+      <LinkedinShareButton url={fullUrl}>
         <S.IconButton as="span" $linkedin size={size}>
           <S.LinkedinIcon />
         </S.IconButton>
@@ -87,7 +80,7 @@ const ShareButton: React.FC<ShareButtonProps> = ({
         <S.RedditIcon />
       </S.IconButton>
 
-      <TelegramShareButton url={fullUrl} title={title}>
+      <TelegramShareButton url={fullUrl} text={title}>
         <S.IconButton as="span" $telegram size={size}>
           <S.TelegramIcon />
         </S.IconButton>

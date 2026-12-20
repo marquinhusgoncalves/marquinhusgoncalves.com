@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   FacebookShareButton,
-  TwitterShareButton,
+  XShareButton,
   LinkedinShareButton,
   WhatsappShareButton,
   EmailShareButton,
@@ -75,9 +75,9 @@ const ShareButtons: React.FC<ShareButtonsProps> = ({
           </S.ShareButton>
         </FacebookShareButton>
 
-        <TwitterShareButton
+        <XShareButton
           url={fullUrl}
-          title={twitterText}
+          text={twitterText}
           via={via}
           hashtags={hashtags}
         >
@@ -87,14 +87,9 @@ const ShareButtons: React.FC<ShareButtonsProps> = ({
               {t('components.shareButtons.twitter')}
             </S.ShareButtonText>
           </S.ShareButton>
-        </TwitterShareButton>
+        </XShareButton>
 
-        <LinkedinShareButton
-          url={fullUrl}
-          title={title}
-          summary={description}
-          source="Marcus Gonçalves"
-        >
+        <LinkedinShareButton url={fullUrl}>
           <S.ShareButton as="span" $linkedin>
             <S.LinkedinIcon />
             <S.ShareButtonText>
@@ -103,7 +98,7 @@ const ShareButtons: React.FC<ShareButtonsProps> = ({
           </S.ShareButton>
         </LinkedinShareButton>
 
-        <WhatsappShareButton url={fullUrl} title={title}>
+        <WhatsappShareButton url={fullUrl} message={title}>
           <S.ShareButton as="span" $whatsapp>
             <S.WhatsappIcon />
             <S.ShareButtonText>
@@ -128,7 +123,7 @@ const ShareButtons: React.FC<ShareButtonsProps> = ({
           </S.ShareButtonText>
         </S.ShareButton>
 
-        <TelegramShareButton url={fullUrl} title={title}>
+        <TelegramShareButton url={fullUrl} text={title}>
           <S.ShareButton as="span" $telegram>
             <S.TelegramIcon />
             <S.ShareButtonText>
