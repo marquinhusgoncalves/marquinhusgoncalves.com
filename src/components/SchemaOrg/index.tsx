@@ -44,7 +44,7 @@ const SchemaOrg: React.FC<SchemaOrgProps> = ({
             jobTitle: 'Software Engineer',
             url: 'https://www.marquinhusgoncalves.com',
             sameAs: [
-              'https://github.com/marquinhusgoncalves',
+              'https://github.com/marcusvslgoncalves',
               'https://linkedin.com/in/marquinhusgoncalves',
             ],
           },
@@ -94,7 +94,7 @@ const SchemaOrg: React.FC<SchemaOrgProps> = ({
             'Software Engineering',
           ],
           sameAs: [
-            'https://github.com/marquinhusgoncalves',
+            'https://github.com/marcusvslgoncalves',
             'https://linkedin.com/in/marquinhusgoncalves',
           ],
         };

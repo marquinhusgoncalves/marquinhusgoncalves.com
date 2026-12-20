@@ -27,7 +27,7 @@ const SocialLinks = () => {
         </S.SocialLinksCircle>
       </S.SocialLink>
       <S.SocialLink
-        href="https://twitter.com/marquinhusgonc"
+        href="https://x.com/marcusvslgonc"
         target="_blank"
         aria-label={t('components.socialLinks.twitter')}
       >
@@ -36,7 +36,7 @@ const SocialLinks = () => {
         </S.SocialLinksCircle>
       </S.SocialLink>
       <S.SocialLink
-        href="https://github.com/marquinhusgoncalves"
+        href="https://github.com/marcusvslgoncalves"
         target="_blank"
         aria-label={t('components.socialLinks.github')}
       >

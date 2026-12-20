@@ -38,7 +38,7 @@ const config: GatsbyConfig = {
     title: 'Marcus Gonçalves',
     description:
       'Engenheiro de software sênior, especialista front-end em Lisboa. Artigos sobre Javascript, TypeScript, React, Flutter, liderança técnica e carreira em tech.',
-    author: '@marquinhusgonc',
+    author: '@marcusvslgonc',
     siteUrl: 'https://www.marquinhusgoncalves.com',
   },
   graphqlTypegen: true,
