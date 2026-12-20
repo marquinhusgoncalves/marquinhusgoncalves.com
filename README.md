@@ -12,7 +12,7 @@ Site pessoal e blog —
 
 | Camada        | Tecnologia                                 |
 | ------------- | ------------------------------------------ |
-| Framework     | Gatsby 5 + React 18                        |
+| Framework     | Gatsby 5 + React 19                        |
 | Linguagem     | TypeScript 5 (strict)                      |
 | Styling       | styled-components 6 + CSS vars + Dark Mode |
 | CMS           | Decap CMS (CDN) via `/admin/`              |
@@ -65,7 +65,7 @@ Copie `.env.example` para `.env` e preencha:
 | ------------------------------ | ---------------------------------------------------------------------------------- |
 | `SUPABASE_URL`                 | URL do projeto Supabase                                                            |
 | `SUPABASE_KEY`                 | Chave anon do Supabase                                                             |
-| `ML_API_URL`                   | URL da API MailerLite                                                              |
+| `ML_API_URL`                   | URL base da API MailerLite (`https://connect.mailerlite.com/api`)                  |
 | `ML_API_KEY`                   | API key da MailerLite                                                              |
 | `ML_GROUP_ID`                  | ID do grupo de subscribers na MailerLite                                           |
 | `ML_WEBHOOK_SECRET`            | Secret para validação de webhooks (32+ chars recomendado)                          |
@@ -89,6 +89,7 @@ Copie `.env.example` para `.env` e preencha:
 | `gatsby serve`   | Serve o build de produção localmente                                   |
 | `gatsby clean`   | Limpa cache (`.cache/` e `public/`) — use quando algo estiver estranho |
 | `yarn typecheck` | Verifica tipos TypeScript                                              |
+| `yarn lint`      | Roda o ESLint (não roda no `gatsby develop`)                           |
 | `yarn format`    | Formata o código com Prettier                                          |
 | `yarn test`      | Roda a suite de testes (Jest + React Testing Library)                  |
 
@@ -185,7 +186,7 @@ Projetos seguem o mesmo padrão em `projects/`.
 
 - **Sitemap**: gerado automaticamente em `/sitemap-index.xml`
 - **RSS Feed**: disponível em `/rss.xml`
-- **Robots.txt**: em `public/robots.txt`
+- **Robots.txt**: fonte em `static/robots.txt`, servido em `/robots.txt`
 - **hreflang**: configurado para PT-BR e EN em `src/components/Seo.tsx`
 - **Schema.org**: Article, BreadcrumbList, WebSite, Person via
   `src/components/SchemaOrg/`
@@ -246,6 +247,7 @@ Headers de segurança configurados em `netlify.toml`:
 
 - `X-Frame-Options: DENY`
 - `X-Content-Type-Options: nosniff`
+- `X-XSS-Protection: 1; mode=block`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy: geolocation=(), microphone=(), camera=()`
 
@@ -267,10 +269,10 @@ imediatas).
 
 ## Deploy
 
-O deploy é automático via Netlify ao fazer push na branch `master`.
+O deploy é automático via Netlify ao fazer push na branch `main`.
 
 ```bash
-git push origin master
+git push origin main
 ```
 
 Build command: `gatsby build`  
