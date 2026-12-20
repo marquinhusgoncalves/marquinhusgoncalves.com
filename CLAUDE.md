@@ -138,9 +138,9 @@ These rules override any default attribution behavior.
   what was done. Add technical details only when they are relevant, and keep
   them short. Nothing else: no "Generated with" line, no AI mention, no test
   plan boilerplate.
-- PRs are opened under the owner's GitHub account `marquinhusgoncalves`. `gh`
-  may have another account active, so check `gh auth status` and run
-  `gh auth switch --user marquinhusgoncalves` before `gh pr create`.
+- PRs are opened under the owner's GitHub account `marcusvslgoncalves`. `gh` may
+  have another account active, so check `gh auth status` and run
+  `gh auth switch --user marcusvslgoncalves` before `gh pr create`.
 
 ## Notes
 
