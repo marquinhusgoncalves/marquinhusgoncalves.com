@@ -195,6 +195,10 @@ não interessa.
 | `junk`                          | `junk`         | `subscriber.spam_reported` |
 | `deleted`                       | (removido)     | `subscriber.deleted`       |
 
+Quem está `unsubscribed` ou `junk` e se inscreve de novo pelo site é reativado
+na MailerLite (`resubscribe: true`) e volta como `unconfirmed`, precisando
+confirmar outra vez. Quem está `bounced` não é reativado.
+
 Quando o `subscriber.deleted` chega com `forget_at`, a pessoa pediu para apagar
 os dados, então a linha é removida do Supabase em vez de mudar de status.
 
