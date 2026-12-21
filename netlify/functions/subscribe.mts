@@ -63,7 +63,8 @@ function syncFailure(result: Exclude<SyncResult, 'ok'>): Response {
 
 // MailerLite upserts by email, so calling it again for a pending subscriber is
 // safe and recovers one whose first sync failed. resubscribe is only sent when
-// the person unsubscribed before and is now asking to join again.
+// the person left on their own (unsubscribed or reported spam) and is now
+// asking to join again; a bounced address is never reactivated.
 async function syncMailerLite(
   email: string,
   source: string,
@@ -221,7 +222,7 @@ export default async function handler(
       norm,
       source,
       locale,
-      existing?.status === 'unsubscribed',
+      existing?.status === 'unsubscribed' || existing?.status === 'junk',
     );
     if (sync !== 'ok') return syncFailure(sync);
 

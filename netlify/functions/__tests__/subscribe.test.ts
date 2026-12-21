@@ -186,6 +186,8 @@ describe('subscribe handler', () => {
 
     it.each([
       ['unsubscribed', true],
+      ['junk', true],
+      ['deleted', undefined],
       ['bounced', undefined],
       ['pending', undefined],
     ])(
