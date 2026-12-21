@@ -41,6 +41,76 @@ export const config: Config = {
   method: 'POST',
 };
 
+type SyncResult = 'ok' | 'invalid_email' | 'failed';
+
+// A 422 can also come from a bad group id or field, which retrying or another
+// email would not fix, so only an error on the email field counts as invalid.
+function rejectsEmail(responseText: string): boolean {
+  try {
+    const parsed: unknown = JSON.parse(responseText);
+    const errors = (parsed as { errors?: Record<string, unknown> })?.errors;
+    return Boolean(errors && 'email' in errors);
+  } catch {
+    return false;
+  }
+}
+
+function syncFailure(result: Exclude<SyncResult, 'ok'>): Response {
+  return result === 'invalid_email'
+    ? bad(400, 'invalid_email')
+    : bad(502, 'mailerlite_error');
+}
+
+// MailerLite upserts by email, so calling it again for a pending subscriber is
+// safe and recovers one whose first sync failed. resubscribe is only sent when
+// the person unsubscribed before and is now asking to join again.
+async function syncMailerLite(
+  email: string,
+  source: string,
+  locale: string,
+  resubscribe: boolean,
+): Promise<SyncResult> {
+  const payload: Record<string, unknown> = {
+    email,
+    fields: { source, locale },
+    status: 'unconfirmed',
+  };
+  if (ML_GROUP_ID) payload.groups = [ML_GROUP_ID];
+  if (resubscribe) payload.resubscribe = true;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const res = await fetch(`${ML_API_URL}/subscribers`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ML_API_KEY}`,
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+
+    if (res.ok) return 'ok';
+
+    const text = await res.text();
+    console.error('MailerLite error', res.status, text);
+    return res.status === 422 && rejectsEmail(text)
+      ? 'invalid_email'
+      : 'failed';
+  } catch (mlError) {
+    const reason =
+      mlError instanceof Error && mlError.name === 'AbortError'
+        ? 'timeout'
+        : mlError;
+    console.error('MailerLite request failed:', reason);
+    return 'failed';
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export default async function handler(
   request: Request,
   context: Context,
@@ -106,6 +176,8 @@ export default async function handler(
     }
 
     if (existing?.status === 'pending') {
+      const resync = await syncMailerLite(norm, source, locale, false);
+      if (resync !== 'ok') return syncFailure(resync);
       return ok({ already: true, status: 'pending' });
     }
 
@@ -143,56 +215,15 @@ export default async function handler(
       }
     }
 
-    const payload: Record<string, unknown> = {
-      email: norm,
-      fields: { source, locale },
-      status: 'unconfirmed',
-    };
-    if (ML_GROUP_ID) payload.groups = [ML_GROUP_ID];
-
-    let mlSuccess = false;
-    try {
-      const mlController = new AbortController();
-      const mlTimeout = setTimeout(() => mlController.abort(), 10000);
-
-      const mlRes = await fetch(`${ML_API_URL}/subscribers`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${ML_API_KEY}`,
-        },
-        body: JSON.stringify(payload),
-        signal: mlController.signal,
-      });
-
-      clearTimeout(mlTimeout);
-
-      if (mlRes.ok || mlRes.status === 409 || mlRes.status === 422) {
-        mlSuccess = true;
-      } else {
-        const txt = await mlRes.text();
-        console.error('MailerLite error', mlRes.status, txt);
-
-        if (mlRes.status === 401) {
-          console.error('MailerLite authentication failed');
-        } else if (mlRes.status === 403) {
-          console.error('MailerLite access forbidden');
-        } else if (mlRes.status === 429) {
-          console.error('MailerLite rate limit exceeded');
-        }
-      }
-    } catch (mlError) {
-      console.error('MailerLite request failed:', mlError);
-      if (mlError instanceof Error && mlError.name === 'AbortError') {
-        console.error('MailerLite request timeout');
-      }
-    }
-
-    if (!mlSuccess) {
-      console.warn(
-        'MailerLite integration failed, but Supabase operation succeeded',
-      );
-    }
+    // The row stays pending on failure, so a retry goes through the pending
+    // branch above and syncs again.
+    const sync = await syncMailerLite(
+      norm,
+      source,
+      locale,
+      existing?.status === 'unsubscribed',
+    );
+    if (sync !== 'ok') return syncFailure(sync);
 
     return ok({ created: !existing, status: 'pending' });
   } catch (e: unknown) {

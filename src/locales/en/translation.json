@@ -267,7 +267,8 @@
         "rateLimited": "Too many attempts. Please wait a few minutes before trying again.",
         "serverError": "Server temporarily unavailable. Please try again in a few minutes.",
         "invalidResponse": "Invalid server response. Please try again.",
-        "success": "✅ Successfully subscribed! Check your email to confirm."
+        "success": "✅ Almost there! We sent you a confirmation email: click the link to activate your subscription. If you can't find it, check your spam or Promotions folder.",
+        "pendingConfirmation": "You have already signed up, you just need to confirm. Look for the confirmation email in your inbox, spam or Promotions folder."
       }
     }
   },

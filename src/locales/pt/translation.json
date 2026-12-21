@@ -267,7 +267,8 @@
         "rateLimited": "Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.",
         "serverError": "Servidor temporariamente indisponível. Tente novamente em alguns minutos.",
         "invalidResponse": "Resposta inválida do servidor. Tente novamente.",
-        "success": "✅ Inscrição realizada com sucesso! Verifique seu email para confirmar."
+        "success": "✅ Inscrição recebida! Enviamos um email de confirmação: clique no link para ativar. Se não encontrar, verifique o spam ou a aba Promoções.",
+        "pendingConfirmation": "Você já se inscreveu, falta só confirmar. Procure o email de confirmação na caixa de entrada, no spam ou na aba Promoções."
       }
     }
   },
