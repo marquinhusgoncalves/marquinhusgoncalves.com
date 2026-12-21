@@ -172,9 +172,13 @@ lista limpa de emails errados ou falsos, então não deve ser desligado.
 
 - Double opt-in ativo para **API e integrações**. Sem isso o email de
   confirmação não é enviado.
-- Webhook para `/.netlify/functions/webhook-mailerlite` com os eventos
-  `subscriber.active`, `subscriber.unsubscribed`, `subscriber.bounced` e
-  `subscriber.spam_reported`. O secret dele vai em `ML_WEBHOOK_SECRET`.
+- Webhook para
+  `https://marquinhusgoncalves.com/.netlify/functions/webhook-mailerlite` (sem
+  `www`) com os eventos `subscriber.active`, `subscriber.unsubscribed`,
+  `subscriber.bounced` e `subscriber.spam_reported`. O secret dele vai em
+  `ML_WEBHOOK_SECRET`. O host `www` responde 308 para o domínio principal e a
+  MailerLite não segue redirect: trata como falha e desativa o webhook depois
+  das tentativas.
 - Um segundo webhook, **batchable**, para a mesma URL com o evento
   `subscriber.deleted` (a MailerLite só envia esse evento em modo batchable). O
   secret dele vai em `ML_WEBHOOK_BATCH_SECRET`.
