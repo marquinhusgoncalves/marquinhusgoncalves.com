@@ -68,7 +68,8 @@ Copie `.env.example` para `.env` e preencha:
 | `ML_API_URL`                   | URL base da API MailerLite (`https://connect.mailerlite.com/api`)                  |
 | `ML_API_KEY`                   | API key da MailerLite                                                              |
 | `ML_GROUP_ID`                  | ID do grupo de subscribers na MailerLite                                           |
-| `ML_WEBHOOK_SECRET`            | Secret para validação de webhooks (32+ chars recomendado)                          |
+| `ML_WEBHOOK_SECRET`            | Secret do webhook da MailerLite (eventos individuais)                              |
+| `ML_WEBHOOK_BATCH_SECRET`      | Secret do webhook batchable da MailerLite (`subscriber.deleted`)                   |
 | `GATSBY_NETLIFY_FUNCTIONS_URL` | URL base das Netlify Functions (`http://localhost:8888/.netlify/functions` em dev) |
 | `GOOGLE_ANALYTICS_ID`          | ID do GA4 (formato `G-XXXXXXXXXX`)                                                 |
 | `GATSBY_SENTRY_DSN`            | DSN do projeto no Sentry                                                           |
@@ -158,6 +159,56 @@ netlify dev
 ```
 
 As functions ficam em `http://localhost:8888/.netlify/functions/<nome>`.
+
+### Newsletter
+
+A inscrição usa double opt-in: o `subscribe` grava a pessoa como `pending` no
+Supabase e a envia à MailerLite como `unconfirmed`. A MailerLite manda o email
+de confirmação e, quando a pessoa clica, avisa o site pelo webhook, que atualiza
+o Supabase. O double opt-in serve de prova de consentimento (GDPR) e mantém a
+lista limpa de emails errados ou falsos, então não deve ser desligado.
+
+**Configuração na MailerLite**
+
+- Double opt-in ativo para **API e integrações**. Sem isso o email de
+  confirmação não é enviado.
+- Webhook para `/.netlify/functions/webhook-mailerlite` com os eventos
+  `subscriber.active`, `subscriber.unsubscribed`, `subscriber.bounced` e
+  `subscriber.spam_reported`. O secret dele vai em `ML_WEBHOOK_SECRET`.
+- Um segundo webhook, **batchable**, para a mesma URL com o evento
+  `subscriber.deleted` (a MailerLite só envia esse evento em modo batchable). O
+  secret dele vai em `ML_WEBHOOK_BATCH_SECRET`.
+
+A MailerLite considera entregue qualquer resposta 2xx e tenta de novo 3 vezes
+(10 s, 100 s e 1000 s) em caso de erro ou demora acima de 3 s. Por isso o
+webhook responde 500 quando a gravação no Supabase falha e 200 quando o evento
+não interessa.
+
+**Status no Supabase**
+
+| Supabase (`subscribers.status`) | MailerLite     | Evento que grava           |
+| ------------------------------- | -------------- | -------------------------- |
+| `pending`                       | `unconfirmed`  | inscrição no site          |
+| `confirmed`                     | `active`       | `subscriber.active`        |
+| `unsubscribed`                  | `unsubscribed` | `subscriber.unsubscribed`  |
+| `bounced`                       | `bounced`      | `subscriber.bounced`       |
+| `junk`                          | `junk`         | `subscriber.spam_reported` |
+| `deleted`                       | (removido)     | `subscriber.deleted`       |
+
+Quando o `subscriber.deleted` chega com `forget_at`, a pessoa pediu para apagar
+os dados, então a linha é removida do Supabase em vez de mudar de status.
+
+Os valores aceitos ficam numa constraint da tabela. Para adicionar um status
+novo, altere a constraint **antes** do deploy do código que o usa, senão as
+gravações falham:
+
+```sql
+alter table public.subscribers
+  drop constraint subscribers_status_check,
+  add constraint subscribers_status_check check (
+    status in ('pending', 'confirmed', 'unsubscribed', 'bounced', 'junk', 'deleted')
+  );
+```
 
 ---
 
