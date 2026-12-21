@@ -45,7 +45,7 @@ const SchemaOrg: React.FC<SchemaOrgProps> = ({
             url: 'https://www.marquinhusgoncalves.com',
             sameAs: [
               'https://github.com/marcusvslgoncalves',
-              'https://linkedin.com/in/marquinhusgoncalves',
+              'https://www.linkedin.com/in/marcusviniciusgoncalves',
             ],
           },
         };
@@ -95,7 +95,7 @@ const SchemaOrg: React.FC<SchemaOrgProps> = ({
           ],
           sameAs: [
             'https://github.com/marcusvslgoncalves',
-            'https://linkedin.com/in/marquinhusgoncalves',
+            'https://www.linkedin.com/in/marcusviniciusgoncalves',
           ],
         };
 
